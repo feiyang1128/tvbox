@@ -7,7 +7,8 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*",
-      "/box.json"
+      "/box.json",
+      "/live/*"
     ],
     "html_handling": "none"
   },
