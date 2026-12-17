@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>映盒 · TVBox 接口库</title>
+<style>*,*::before,*::after{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}</style><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:0 5% 50px;background:#f4f6fb;color:#172444;font:15px/1.6 system-ui,"Microsoft YaHei"}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{height:86px}strong{font-size:21px}i{display:inline-grid;place-items:center;background:#4658ed;color:white;border-radius:11px;width:36px;height:36px;font-style:normal;margin-right:10px}button,label{font:inherit;cursor:pointer;background:white;color:#31416b;border:1px solid #dfe4ef;padding:9px 16px;border-radius:10px}button:hover,label:hover{border-color:#6172fc;color:#5261ed}.primary{color:white!important;background:#4758ed;border-color:transparent}.hero{background:linear-gradient(115deg,#18265a,#4856da);border-radius:24px;padding:36px;color:white;position:relative;overflow:hidden}svg{position:absolute;right:3%;top:0;height:100%;width:35%}h1{font-size:34px;margin:6px 0}.hero p{color:#dbe3ff;margin:0}.hero small{letter-spacing:3px;color:#90f4df}main{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-top:22px}section{border-radius:20px;padding:24px;background:white;min-width:0;border:1px solid #e6eaf4}h2{font-size:19px;margin:0}form{display:grid;gap:12px;margin:22px 0}input,select{width:100%;min-width:0;font:inherit;padding:12px;border:1px solid #dbe1ef;border-radius:10px;background:#fafbff;color:inherit}input:focus,select:focus{outline:2px solid #8894ff}.item{padding:14px 0;border-top:1px solid #edf0f7}.item div{flex:1;min-width:0;overflow-wrap:anywhere}small,footer,#status{color:#657393}pre{background:#121c38;color:#acebdb;padding:20px;border-radius:14px;min-height:250px;max-height:430px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 Consolas,monospace}footer{margin-top:24px}summary{cursor:pointer;font-weight:bold}textarea{width:100%;height:100px}#status{min-height:26px;margin-top:10px}@media(max-width:780px){main{grid-template-columns:1fr}svg{display:none}.hero,section{padding:20px}h1{font-size:27px}}
+</style>
+<header><strong><i>▶</i>映盒</strong><a href="editor.html">配置工作台 ↗</a></header>
+<div class=hero><small>YINGHE   /   TVBOX</small><h1>TVBox 接口库</h1><p>选择线路，复制地址或扫码导入电视。</p>
+<svg viewBox="0 0 300 180" fill="none"><circle cx="150" cy="90" r="115" stroke="#ffffff30"/><circle cx="150" cy="90" r="83" stroke="#ffffff40"/><g transform="rotate(-9 150 90)"><rect x="78" y="52" width="157" height="100" rx="20" fill="#80f1df"/><rect x="66" y="38" width="157" height="100" rx="20" fill="#edf1ff"/><rect x="76" y="48" width="137" height="80" rx="13" fill="#27348c"/><path d="M132 68L166 88L132 108Z" fill="#81f6df"/></g><path d="M244 21v28m-14-14h28M40 118v18m-9-9h18" stroke="white" stroke-width="4"/></svg></div>
+<style>
+a{color:#4658ed;text-decoration:none}#bar{margin:24px 0}#bar input{flex:1;min-width:160px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}section{display:flex;flex-direction:column;gap:14px}code{overflow-wrap:anywhere;background:#f4f6fb;padding:12px;border-radius:10px;font-size:13px;flex:1}button{padding:8px 12px;font-size:14px}dialog{border:none;border-radius:20px;max-width:min(420px,94%);color:inherit}dialog::backdrop{background:#121c3899}canvas{width:100%;image-rendering:pixelated}#notice{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#172444;color:white;border-radius:12px;padding:12px}#notice:empty{display:none}#tip{margin-bottom:14px;color:#627193}
+</style>
+<div id=bar class=row><div id=tabs class=row></div><input id=findbox placeholder="搜索名称或地址" aria-label="搜索"><button id=test>全部测速</button><button class=primary id=add>＋ 添加</button></div>
+<div id=tip></div><div id=cards></div><div id=notice role=status></div>
+<dialog id=popup><div class=row><strong id=heading></strong><button id=closeBtn>关闭</button></div><canvas id=canvas></canvas><input id=link readonly aria-label="接口地址"></dialog>
+<dialog id=entry><form id=custom><h2>添加本机接口</h2><select id=group><option>单仓</option><option>多仓</option><option>直播</option></select><input id=nickname required placeholder="接口名称"><input id=urlbox type=url required placeholder="https://"><button class=primary>保存</button><button type=button id=cancel>取消</button></form></dialog>
+<footer><details><summary>使用说明与来源</summary>单仓、多仓地址填入客户端对应配置栏，直播列表填入直播设置。内置单仓仅含直播。来源为 <a href="https://github.com/iptv-org/iptv/blob/master/PLAYLISTS.md">IPTV-org 公开列表</a>，由上游维护。测速只测响应头耗时，无法确认播放。自定义地址仅在本机保存，请只添加可信来源。部署到 Cloudflare Workers 后，根目录的 /box.json 会自动引用本站两份配置。</details></footer>
+<script src="qr.js"></script><script>
+const $=id=>document.getElementById(id),online=/^https?:$/.test(location.protocol),types=['全部','单仓','多仓','直播']
+let tab='全部',extra=[],timer
+try{extra=JSON.parse(localStorage.yhLinks||'[]')}catch{}
+const base=[['多仓','映盒精选','box.json'],['单仓','综合直播','config.json'],['单仓','知识频道','study.json'],...['education','news','documentary'].map((x,i)=>['直播',['教育课堂','全球新闻','纪录片'][i],'https://iptv-org.github.io/iptv/categories/'+x+'.m3u'])]
+function tell(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3000)}
+function node(t,s,c=''){const e=document.createElement(t);e.textContent=s;e.className=c;return e}
+function btn(s,f,c){let b=node('button',s,c);b.onclick=f;return b}
+function persist(){try{localStorage.yhLinks=JSON.stringify(extra)}catch{tell('无法持久保存')}render()}
+function show(name,u,qr){
+ $('heading').textContent=name;$('link').value=u;const c=$('canvas');c.hidden=!qr
+ if(qr)try{const a=new QRCode(-1,1);a.addData(u);a.make();let n=a.moduleCount;c.width=c.height=(n+8)*6;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#121c38';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(a.isDark(i,j))ctx.fillRect((j+4)*6,(i+4)*6,6,6)}catch{c.hidden=true;$('heading').textContent='二维码生成失败，请手动复制'}
+ $('popup').showModal();$('link').select()
+}
+async function probe(u,e){
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),8000),start=performance.now();e.textContent='测速中…'
+ try{const r=await fetch(u,{signal:ctrl.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});e.textContent=r.ok?'响应 '+Math.round(performance.now()-start)+' ms':'HTTP '+r.status;r.body?.cancel()}catch{e.textContent=ctrl.signal.aborted?'超时':'跨域限制或网络异常'}finally{clearTimeout(timeout)}
+}
+function render(){
+ $('tabs').replaceChildren(...types.map(t=>btn(t,()=>{tab=t;render()},t===tab?'primary':'')))
+ const grid=$('cards');grid.replaceChildren();let tests=[]
+ for(const item of [...extra,...base]){
+ const [type,name,path]=item,u=new URL(path,location.href).href,local=u.startsWith('file:')
+ if(tab!=='全部'&&tab!==type||!(name+path).toLowerCase().includes($('findbox').value.toLowerCase()))continue
+ const box=node('section',''),head=node('div','','row'),state=node('small',local?'待部署':'未测速'),actions=node('div','','row')
+ head.append(node('h2',name),node('small',type+' · '),state)
+ if(local){const a=node('a','查看配置 ↗');a.href=path;actions.append(a)}
+ else{const run=()=>probe(u,state);tests.push(run);actions.append(btn('复制地址',async()=>{try{await navigator.clipboard.writeText(u);tell('地址已复制')}catch{show('请手动复制',u,false)}},'primary'),btn('二维码',()=>show(name,u,true)),btn('测速',run))}
+ if(extra.includes(item))actions.append(btn('删除',()=>{extra=extra.filter(x=>x!==item);persist()}))
+ box.append(head,node('code',local?'/'+path:u),actions);grid.append(box)
+ }
+ $('tip').textContent=grid.children.length+' 条接口'+(online?'':' · 本地预览中，本站配置需部署后才能复制网址。')
+ $('test').onclick=()=>tests.length?tests.forEach(f=>f()):tell('当前没有可测速的地址')
+}
+$('findbox').oninput=render;$('closeBtn').onclick=()=>$('popup').close();$('add').onclick=()=>$('entry').showModal();$('cancel').onclick=()=>$('entry').close()
+$('custom').onsubmit=e=>{e.preventDefault();const n=$('nickname').value.trim(),u=new URL($('urlbox').value);if(!n||!/^https?:$/.test(u.protocol))return alert('请填写名称及 HTTP 或 HTTPS 地址');extra.unshift([$('group').value,n,u.href]);$('entry').close();e.target.reset();tab='全部';$('findbox').value='';persist()}
+render()
+</script></html>

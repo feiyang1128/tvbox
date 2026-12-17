@@ -1,0 +1,24 @@
+{
+  "name": "yinghe-tvbox",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-08-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/box.json"
+    ],
+    "html_handling": "none"
+  },
+  "ratelimits": [
+    {
+      "name": "READ_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ]
+}
