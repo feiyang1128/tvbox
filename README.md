@@ -1,4 +1,4 @@
-# 映盒 · Cloudflare Workers
+# TVBox 配置助手 · Cloudflare Workers
 
 解压后在含 wrangler.jsonc 的目录打开终端，使用 Node.js 22。首次部署运行以下命令。
 
