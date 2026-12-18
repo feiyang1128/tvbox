@@ -12,9 +12,47 @@
 #summary pre{background:#14213a;color:#c7f7e7;border:0;border-radius:12px;padding:16px;min-height:0;max-height:42vh;margin:0 0 6px;font-size:14px;line-height:1.65;outline-offset:-3px}
 #progress{color:#116851;font-weight:600}
 @media(max-height:520px){#form:has(#how){gap:5px;padding:8px 14px}#form:has(#how)>#hint{display:none}}
-</style><header><b><i>▶</i>TVBox 配置助手</b><div class=line><button id=undo>↶ 撤销</button><button id=online>在线导入</button><button id=load>导入文件</button><input id=file multiple type=file hidden accept=".json,.txt"><button id=download class=primary>↓ 下载最终配置</button></div></header>
+</style><style>
+#livePanel{border:1px solid #dfe5f5;border-radius:16px;background:linear-gradient(145deg,#f3f6ff,#fbfcff 60%);padding:16px;margin:12px 0 20px;container-type:inline-size}
+#livePanel [hidden]{display:none!important}
+.lpHead,.lpHead strong,.lpHead label,.lpFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lpHead strong{margin-right:auto;font-size:16px}.lpHead svg{color:#4859df}
+.lpHead label{cursor:pointer;font-size:13px;color:#415474}
+#autoPreview{appearance:none;cursor:pointer;background:#9aa8be;border:none;padding:3px;width:34px;height:20px;margin:0;border-radius:12px}
+#autoPreview:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
+#autoPreview:checked{background:#4658ed}#autoPreview:checked:before{transform:translateX(14px)}
+#livePanel button{padding:5px 10px;color:#4352cb;font-size:13px}#livePanel button:disabled{opacity:.4}
+#liveNote:not(:empty),#liveErrors p{margin-top:10px;overflow-wrap:anywhere}#liveErrors p{color:#ab422a}
+#liveMetrics{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 10px;background:white;border-radius:12px;border:1px solid #e4e9f6;padding:12px 0}
+#liveMetrics div{padding:0 12%;display:grid}#liveMetrics div+div{border-left:1px solid #e5e9f6}
+#liveMetrics strong{font:650 23px/1.35 system-ui;color:#172e58}#liveMetrics div:first-child strong{color:#137863}
+#channelDrawer summary{cursor:pointer;font-weight:600;color:#354795;padding:6px 0}
+.lpFilters{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:7px;margin:6px 0 10px}
+.lpFilters>*{width:100%;min-width:0;font-size:13px;padding:8px;background:white}
+.lpRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #edf0f7}
+.lpRow:last-child{border:0}.lpRow span{overflow-wrap:anywhere}.lpRow small{display:block;font-size:12px}
+.lpRow b{font:500 12px/1.6 system-ui;color:#586b85;background:#f2f5fa;border-radius:8px;padding:3px 9px}
+.lpRow b.multi{background:#e8edff;color:#344cc9}#liveRows{background:white;border-radius:10px;overflow:hidden}#liveRows>p{text-align:center;padding:20px}
+.lpFoot{margin-top:10px}.lpFoot small{margin-right:auto}#livePanel .lpFoot button{font-size:20px;line-height:1}
+
+.lpFilters:has(select[hidden]){grid-template-columns:2fr 1fr}
+.lpFilters:has(#channelSource[hidden]):has(#channelGroup[hidden]){grid-template-columns:1fr}
+@container(max-width:425px){.lpFilters:has(select[hidden]){grid-template-columns:1fr}}
+@container(max-width:425px){.lpFilters{grid-template-columns:1fr 1fr}.lpFilters input{grid-column:1/-1}#liveMetrics strong{font-size:18px}#liveMetrics small{font-size:12px}.lpHead strong{font-size:14px}}
+</style>
+<header><b><i>▶</i>TVBox 配置助手</b><div class=line><button id=undo>↶ 撤销</button><button id=online>在线导入</button><button id=load>导入文件</button><input id=file multiple type=file hidden accept=".json,.txt"><button id=download class=primary>↓ 下载最终配置</button></div></header>
 <main><div class=line><div><h1>配置工作台</h1><p>TVBox　/　单仓配置　·　config.json</p></div><span id=status role=status></span></div>
-<div class=tools><button id=globalSettings>全局配置</button><button id=saveDraft>保存草稿</button><button id=clearDraft>清空</button></div><article><section><nav id=tabs></nav><div class=tools><button id=globalUA>全局 UA</button><button id=bulkUA>批量设置 UA</button><small id=uaState></small></div><div class=tools><input id=search placeholder="搜索名称或地址" aria-label="搜索"><button id=batch>批量添加</button><button id=add class=primary>＋ 新增</button></div><div id=livePanel hidden><label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer"><input id=autoPreview type=checkbox checked style="accent-color:#4658ed;width:17px;height:17px">自动预览频道</label><button type=button id=refreshLive>重新读取频道</button><p id=liveNote role=status style="overflow-wrap:anywhere"></p><details id=liveDetails hidden style="margin:10px 0"><summary style="cursor:pointer;color:#4055ce">查看频道与线路数量</summary><div id=liveRows style="max-height:300px;overflow:auto;overflow-wrap:anywhere"></div></details></div><div id=list></div></section>
+<div class=tools><button id=globalSettings>全局配置</button><button id=saveDraft>保存草稿</button><button id=clearDraft>清空</button></div><article><section><nav id=tabs></nav><div class=tools><button id=globalUA>全局 UA</button><button id=bulkUA>批量设置 UA</button><small id=uaState></small></div><div class=tools><input id=search placeholder="搜索名称或地址" aria-label="搜索"><button id=batch>批量添加</button><button id=add class=primary>＋ 新增</button></div><div id="livePanel" hidden>
+<div class="lpHead"><strong><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M10 8l5 3-5 3z"/></svg>频道预览</strong><label><input id="autoPreview" type="checkbox" checked>自动读取</label><button id="refreshLive" type="button">↻ 刷新</button></div>
+<p id="liveNote" role="status"></p>
+<div id="liveDetails" hidden>
+<div id="liveMetrics"></div><div id="liveErrors"></div>
+<details id="channelDrawer" open><summary>频道明细</summary>
+<div class="lpFilters"><input type="search" id="channelQuery" placeholder="搜索频道或分组" aria-label="搜索频道或分组"><select id="channelSource" aria-label="筛选来源"></select><select id="channelGroup" aria-label="筛选分组"></select></div>
+<div id="liveRows"></div>
+<div class="lpFoot"><small id="livePage" role="status"></small><button id="livePrev" aria-label="上一页">‹</button><button id="liveNext" aria-label="下一页">›</button></div>
+</details></div></div>
+<div id=list></div></section>
 <aside><div class=line><h2>实时预览</h2><button id=source>〈/〉 编辑源码</button></div><div class=tools><button id=draftView>原始配置</button><button id=finalView>最终结果</button></div><small id=viewNote></small><pre id=preview tabindex=0></pre><div class=line><small id=stats></small><button id=copy>复制 JSON</button></div></aside></article>
 <footer>草稿仅保存在当前浏览器。公开托管前请检查密钥。下载后将文件上传到静态网站，用文件网址订阅。<br>开启频道预览后，直播列表会在打开和更改来源时自动读取。直连失败时，本站服务会自动读取完整链接（含查询参数）。仅导入可信配置。校验覆盖基本字段和重复项，播放效果需在客户端验证。</footer></main>
 <dialog id=modal><form id=form><div class=line><h2 id=heading></h2><button type=button id=cancel>关闭</button></div><p id=hint></p><div id=fields></div><div id=err role=alert></div><button class=primary>应用更改</button></form></dialog>
@@ -46,7 +84,7 @@ function draw(){
  const u=x[field(tab)]||'内嵌配置'
  if(!(x.name+' '+u).toLowerCase().includes($('search').value.toLowerCase()))return
  const r=node('div','','line item'),info=node('div','','info')
- info.append(node('strong',String(i+1).padStart(2,'0')+'　'+x.name),node('small',String(u)))
+ info.append(node('strong',String(i+1).padStart(2,'0')+'　'+x.name),node('small',tab==='lives'?liveLabel(u):String(u)))
  const badge=node('p','UA · '+(own(x,tab)?'独立设置':inherits(x,tab)?'继承全局':'客户端默认'));badge.title=own(x,tab)||'';badge.style.color='#4055ce';info.append(badge);if(usesJar(x))info.append(node("small",x.jar?"独立 Jar":data.spider?"全局 Spider":"未指定爬虫包"));r.append(info,button('高级',()=>settings(tab,i)),button('UA / 请求头',()=>request(i)),button('编辑',()=>edit(i)))
  for(const [s,j] of [['↑',i-1],['↓',i+1]]){const b=button(s,()=>change(a=>{[a[i],a[j]]=[a[j],a[i]]}));b.disabled=!rows[j];b.title=s==='↑'?'上移':'下移';r.append(b)}
  r.append(button('移除',()=>change(a=>a.splice(i,1))));list.append(r)
@@ -535,6 +573,67 @@ previewToggle.onchange=()=>{
  return r
 }
 
+let channelData=[],pageNo=0
+function fillOptions(id,title,options){
+ const el=$(id),last=el.value
+ el.replaceChildren()
+ for(const [key,text] of [['',title],...options]){
+ const op=node('option',text);op.value=key;el.append(op)
+ }
+ el.value=[...el.options].some(o=>o.value===last)?last:''
+ el.hidden=options.length<2&&!el.value
+}
+function channelGroups(){
+ const id=$('channelSource').value
+ const names=new Set(channelData.filter(row=>!id||id===row.id).map(row=>row.group))
+ fillOptions('channelGroup','全部分组',[...names].map(g=>[g,g]))
+}
+function showPage(){
+ const source=$('channelSource').value,group=$('channelGroup').value,q=$('channelQuery').value.trim().toLowerCase()
+ const hits=channelData.filter(r=>(!source||r.id===source)&&(!group||r.group===group)&&(r.name+' '+r.group+' '+r.source).toLowerCase().includes(q))
+ const size=6,pages=Math.max(1,Math.ceil(hits.length/size)),box=$('liveRows')
+ pageNo=Math.max(0,Math.min(pageNo,pages-1));box.replaceChildren()
+ for(const r of hits.slice(pageNo*size,(pageNo+1)*size)){
+ const line=node('div','','lpRow'),label=node('span',r.name)
+ label.append(node('small',r.source+' · '+r.group))
+ line.append(label,node('b',r.count+' 条线路',r.count>1?'multi':''));box.append(line)
+ }
+ if(!hits.length)box.append(node('p','没有匹配的频道'))
+ $('livePage').textContent=hits.length+' 个频道 · '+(pageNo+1)+' / '+pages+' 页'
+ $('livePrev').disabled=!pageNo;$('liveNext').disabled=pageNo+1>=pages
+}
+$('channelSource').onchange=()=>{channelGroups();pageNo=0;showPage()}
+$('channelGroup').onchange=$('channelQuery').oninput=()=>{pageNo=0;showPage()}
+$('livePrev').onclick=()=>{pageNo--;showPage()}
+$('liveNext').onclick=()=>{pageNo++;showPage()}
+function displayResults(sources,results,errors){
+ channelData=[];pageNo=0
+ const choices=[],metrics=$('liveMetrics'),failures=$('liveErrors')
+ metrics.replaceChildren();failures.replaceChildren()
+ let routes=0
+ sources.forEach((source,i)=>{
+ const groups=results[i],id=String(i)
+ if(!groups){failures.append(node('p',source.name+' · '+(errors.get(source)||'未识别频道格式')));return}
+ const counts=new Map()
+ for(const g of groups)for(const ch of g.channel){
+ const name=String(ch.name),group=g.name||'未分组',key=JSON.stringify([group,name])
+ if(!counts.has(key))counts.set(key,{name,group,id,source:source.name,count:0})
+ counts.get(key).count+=ch.urls.length;routes+=ch.urls.length
+ }
+ choices.push([id,source.name+' ('+counts.size+')'])
+ for(const row of counts.values())channelData.push(row)
+ })
+ for(const [label,value] of [['读取成功',choices.length+' / '+sources.length],['频道数',channelData.length],['播放线路',routes]]){
+ const cell=node('div','');cell.append(node('small',label),node('strong',value));metrics.append(cell)
+ }
+ $('liveNote').textContent='';$('liveDetails').hidden=false
+ $('channelDrawer').hidden=!channelData.length
+ fillOptions('channelSource','全部来源',choices);channelGroups();showPage()
+}
+function liveLabel(value){
+ try{const u=new URL(value);return u.host+' / …'+(u.pathname.match(/\.(m3u8?|txt|json|groups)$/i)?.[0]||'')}catch{return '内嵌或相对地址'}
+}
+
 function prepareLive(d){
  $('livePanel').hidden=tab!=='lives'
  $('refreshLive').hidden=!previewToggle.checked||!d.lives?.length
@@ -545,7 +644,7 @@ function prepareLive(d){
  $('liveDetails').hidden=true;$('liveRows').replaceChildren()
  liveKey=previewToggle.checked?id:null
  if(!previewToggle.checked){
- $('liveNote').textContent='已关闭合并 · 保留 '+sources.length+' 个原始直播源。'
+ $('liveNote').textContent='已关闭频道预览 · 保留 '+sources.length+' 个原始直播源。'
  return
  }
  $('liveNote').textContent=sources.length?'正在读取直播列表…':'添加后可按来源查看频道，预览不影响导出。'
@@ -579,29 +678,7 @@ function prepareLive(d){
  await Promise.all(Array.from({length:Math.min(5,sources.length)},worker))
  if(token!==revision)return
  try{
- $('liveRows').replaceChildren()
- let total=0,ok=0
- sources.forEach((source,i)=>{
- const groups=results[i],block=node('details','item')
- if(!groups){
- $('liveRows').append(node('p',source.name+' · '+(errors.get(source)||'未识别频道格式')))
- return
- }
- const counts=new Map()
- for(const group of groups)for(const ch of group.channel){
- const name=String(ch.name),label=group.name?group.name+' / '+name:name
- counts.set(label,(counts.get(label)||0)+ch.urls.length)
- }
- total+=counts.size;ok++
- block.append(node('summary',source.name+' · '+counts.size+' 个频道 · '+[...counts.values()].reduce((a,b)=>a+b,0)+' 条线路'))
- block.ontoggle=()=>{
- if(!block.open||block.children.length>1)return
- for(const [label,n] of counts)block.append(node('p',label+' · '+n+' 条线路'))
- }
- $('liveRows').append(block)
- })
- $('liveNote').textContent='已读取 '+ok+' / '+sources.length+' 个来源 · 共 '+total+' 个频道（各来源分别统计）'
- $('liveDetails').hidden=false
+ displayResults(sources,results,errors)
  }catch{$('liveNote').textContent='预览失败，不影响原始订阅地址。'}
  },180)
 }
