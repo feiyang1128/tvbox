@@ -73,7 +73,7 @@
 <div class="lpFoot"><small id="livePage" role="status"></small><button id="livePrev" aria-label="上一页">‹</button><select id="pageJump" aria-label="跳转页码"></select><button id="liveNext" aria-label="下一页">›</button></div>
 </details></div></div>
 <div id=list></div></section>
-<aside><div class=line><h2>实时预览</h2><button id=source>〈/〉 编辑源码</button></div><div class=tools><button id=draftView>原始配置</button><button id=finalView>最终结果</button></div><small id=viewNote></small><pre id=preview tabindex=0></pre><div class=line><small id=stats></small><button id=copy>复制 JSON</button></div></aside></article>
+<aside><div class=line><h2>实时预览</h2><button id=source>〈/〉 编辑源码</button></div><pre id=preview tabindex=0></pre><div class=line><small id=stats></small><button id=copy>复制 JSON</button></div></aside></article>
 <footer>草稿仅保存在当前浏览器。公开托管前请检查密钥。下载后将文件上传到静态网站，用文件网址订阅。<br>开启频道预览后，直播列表会在打开和更改来源时自动读取。直连失败时，本站服务会自动读取完整链接（含查询参数）。仅导入可信配置。校验覆盖基本字段和重复项，播放效果需在客户端验证。</footer></main>
 <dialog id=modal><form id=form><div class=line><h2 id=heading></h2><button type=button id=cancel>关闭</button></div><p id=hint></p><div id=fields></div><div id=err role=alert></div><button class=primary>应用更改</button></form></dialog>
 <script>
@@ -557,19 +557,11 @@ function parseList(text,base='',defaultUA=''){
  return rows
 }
 ﻿let liveKey=null,revision=0
-let draftView=false
 function previewConfig(d){
  raw=JSON.stringify(d,null,2)
-
- const text=draftView?JSON.stringify(exported(false),null,2):raw
- $('preview').textContent=text
- $('draftView').className=draftView?'active':''
- $('finalView').className=draftView?'':'active'
- $('viewNote').textContent=draftView?'当前草稿，尚未套用全局 UA。下载仍使用最终结果。':'下载保留各直播源的原始地址与独立设置。'
- $('copy').textContent=draftView?'复制原始配置':'复制最终结果'
- $('stats').textContent=text.split('\n').length+' 行 · '+new Blob([text]).size+' 字节'
+ $('preview').textContent=raw
+ $('stats').textContent=raw.split('\n').length+' 行 · '+new Blob([raw]).size+' 字节'
 }
-for(const id of ['draftView','finalView'])$(id).onclick=()=>{draftView=id==='draftView';previewConfig(exported());$('preview').scrollTop=0}
 const previewToggle=$('autoPreview')
 try{previewToggle.checked=localStorage.getItem('yh-preview-live')!=='off'}catch{previewToggle.checked=true}
 $('refreshLive').onclick=()=>{liveKey=null;prepareLive(exported())}
