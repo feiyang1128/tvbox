@@ -6,9 +6,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*",
-      "/box.json",
-      "/live/*"
+      "/api/*"
     ],
     "html_handling": "none"
   },

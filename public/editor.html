@@ -12,11 +12,11 @@
 #summary pre{background:#14213a;color:#c7f7e7;border:0;border-radius:12px;padding:16px;min-height:0;max-height:42vh;margin:0 0 6px;font-size:14px;line-height:1.65;outline-offset:-3px}
 #progress{color:#116851;font-weight:600}
 @media(max-height:520px){#form:has(#how){gap:5px;padding:8px 14px}#form:has(#how)>#hint{display:none}}
-</style><header><a href="index.html"><b><i>▶</i>TVBox 配置助手</b>　/　返回接口库</a><div class=line><button id=undo>↶ 撤销</button><button id=online>在线导入</button><button id=load>导入文件</button><input id=file multiple type=file hidden accept=".json,.txt"><button id=download class=primary>↓ 下载最终配置</button></div></header>
+</style><header><b><i>▶</i>TVBox 配置助手</b><div class=line><button id=undo>↶ 撤销</button><button id=online>在线导入</button><button id=load>导入文件</button><input id=file multiple type=file hidden accept=".json,.txt"><button id=download class=primary>↓ 下载最终配置</button></div></header>
 <main><div class=line><div><h1>配置工作台</h1><p>TVBox　/　单仓配置　·　config.json</p></div><span id=status role=status></span></div>
-<div class=tools><button id=globalSettings>全局配置</button><button id=saveDraft>保存草稿</button><button id=clearDraft>清空</button></div><article><section><nav id=tabs></nav><div class=tools><button id=globalUA>全局 UA</button><button id=bulkUA>批量设置 UA</button><small id=uaState></small></div><div class=tools><input id=search placeholder="搜索名称或地址" aria-label="搜索"><button id=batch>批量添加</button><button id=add class=primary>＋ 新增</button></div><label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer"><input id=mergeLive type=checkbox checked style="accent-color:#4658ed;width:17px;height:17px">合并为一个电视直播源</label><button type=button id=refreshLive>重新读取频道</button><p id=liveNote role=status style="overflow-wrap:anywhere"></p><details id=liveDetails hidden style="margin:10px 0"><summary style="cursor:pointer;color:#4055ce">查看频道与线路数量</summary><div id=liveRows style="max-height:300px;overflow:auto;overflow-wrap:anywhere"></div></details><div id=list></div></section>
+<div class=tools><button id=globalSettings>全局配置</button><button id=saveDraft>保存草稿</button><button id=clearDraft>清空</button></div><article><section><nav id=tabs></nav><div class=tools><button id=globalUA>全局 UA</button><button id=bulkUA>批量设置 UA</button><small id=uaState></small></div><div class=tools><input id=search placeholder="搜索名称或地址" aria-label="搜索"><button id=batch>批量添加</button><button id=add class=primary>＋ 新增</button></div><div id=livePanel hidden><label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer"><input id=autoPreview type=checkbox checked style="accent-color:#4658ed;width:17px;height:17px">自动预览频道</label><button type=button id=refreshLive>重新读取频道</button><p id=liveNote role=status style="overflow-wrap:anywhere"></p><details id=liveDetails hidden style="margin:10px 0"><summary style="cursor:pointer;color:#4055ce">查看频道与线路数量</summary><div id=liveRows style="max-height:300px;overflow:auto;overflow-wrap:anywhere"></div></details></div><div id=list></div></section>
 <aside><div class=line><h2>实时预览</h2><button id=source>〈/〉 编辑源码</button></div><div class=tools><button id=draftView>原始配置</button><button id=finalView>最终结果</button></div><small id=viewNote></small><pre id=preview tabindex=0></pre><div class=line><small id=stats></small><button id=copy>复制 JSON</button></div></aside></article>
-<footer>草稿仅保存在当前浏览器。公开托管前请检查密钥。下载后将文件上传到静态网站，用文件网址订阅。<br>开启合并后，直播列表会在打开和更改来源时自动读取。直连失败时，本站服务会自动读取完整链接（含查询参数）。仅导入可信配置。校验覆盖基本字段和重复项，播放效果需在客户端验证。</footer></main>
+<footer>草稿仅保存在当前浏览器。公开托管前请检查密钥。下载后将文件上传到静态网站，用文件网址订阅。<br>开启频道预览后，直播列表会在打开和更改来源时自动读取。直连失败时，本站服务会自动读取完整链接（含查询参数）。仅导入可信配置。校验覆盖基本字段和重复项，播放效果需在客户端验证。</footer></main>
 <dialog id=modal><form id=form><div class=line><h2 id=heading></h2><button type=button id=cancel>关闭</button></div><p id=hint></p><div id=fields></div><div id=err role=alert></div><button class=primary>应用更改</button></form></dialog>
 <script>
 const $=s=>document.getElementById(s),names={sites:'点播',lives:'直播',parses:'解析'},key='yinghe-v1',historyStack=[]
@@ -55,11 +55,11 @@ function draw(){
  const e=node('div','','empty')
  e.innerHTML='<svg viewBox="0 0 140 92"><ellipse cx="70" cy="79" rx="57" ry="7" fill="#dfe6ff"/><path d="M22 68V22Q22 16 28 16H57L67 26H112Q118 26 118 32V70Z" fill="#5265ed"/><rect x="36" y="12" width="70" height="56" rx="6" fill="white" transform="rotate(8 70 40)"/><path d="M47 25L91 31M47 33L75 37" stroke="#bcc8fc" stroke-width="4"/><path d="M24 78L13 43H127L116 78Z" fill="#889bff"/><circle cx="106" cy="66" r="15" fill="#18b99e"/><path d="M98 66H114M106 58V74" stroke="white" stroke-width="3"/></svg>'
  e.append(node('h2',rows.length?'没有匹配的来源':'添加第一条'+names[tab]+'源'),node('p',rows.length?'换个关键词试试':'手动填写、批量粘贴，或从已有 JSON 开始。'))
- if(!rows.length)e.append(button('导入已有配置',()=>$('file').click()),' ',button('试用直播示例',sample,'primary'))
+ if(!rows.length)e.append(button('导入已有配置',()=>$('file').click(),'primary'))
  list.append(e)}
  prepareLive(exported())
 }
-function sample(){tab='lives';change(a=>['education','news','documentary'].forEach((v,i)=>{const url='https://iptv-org.github.io/iptv/categories/'+v+'.m3u';if(!a.some(x=>x.url===url))a.push({name:['教育课堂','全球新闻','纪录片'][i],type:0,url})}))}
+
 function openForm(title,hint,html,apply){const submit=$('form').querySelector('.primary');submit.disabled=false;submit.textContent='应用更改';
  $('heading').textContent=title;$('hint').textContent=hint;$('fields').innerHTML=html;$('err').textContent=''
  $('form').onsubmit=e=>{e.preventDefault();try{apply();$('modal').close()}catch(ex){$('err').textContent=ex.message}}
@@ -164,15 +164,15 @@ function edit(i=-1){
  select.onchange=syncKind;syncKind()
  if(tab==='sites')saveVod=setupVod(x)
 }
-function source(s=JSON.stringify(exported(),null,2)){openForm('编辑 JSON','编辑原始订阅地址，合并只改变最终结果。应用后替换配置，预览中的全局 UA 将转为各来源独立值。可撤销。','<textarea aria-label="JSON" id=text spellcheck=false></textarea>',()=>{const d=check(JSON.parse($('text').value.replace(/^\uFEFF/,'')));tab=Object.keys(names).find(k=>d[k]?.length)||'sites';commit(d)});$('text').value=s}
+function source(s=JSON.stringify(exported(),null,2)){openForm('编辑 JSON','直播源独立保留，频道预览不改变导出内容。应用后替换配置，预览中的全局 UA 将转为各来源独立值。可撤销。','<textarea aria-label="JSON" id=text spellcheck=false></textarea>',()=>{const d=check(JSON.parse($('text').value.replace(/^\uFEFF/,'')));tab=Object.keys(names).find(k=>d[k]?.length)||'sites';commit(d)});$('text').value=s}
 $('batch').onclick=()=>openForm('批量添加'+names[tab],'每行填写 名称,地址 。点播默认 CMS JSON，直播和解析默认类型 0。','<textarea id=text required placeholder="名称,https://example.com/feed"></textarea>',()=>change(a=>{
  for(const [i,s] of $('text').value.trim().split(/\r?\n/).entries()){if(!s.trim())continue;const j=s.search(/[,，]/),u=s.slice(j+1).trim();if(j<1||!/^https?:\/\/[^\s/]+/i.test(u))throw Error('请检查第 '+(i+1)+' 行');a.push(make(a,s.slice(0,j).trim(),u))}
 }))
 $('cancel').onclick=()=>$('modal').close();$('undo').onclick=()=>commit(historyStack.pop(),false);$('source').onclick=()=>source();$('search').oninput=draw;$('add').onclick=()=>edit()
 $('load').onclick=()=>$('file').click();
-$('copy').onclick=async()=>{if(!draftView&&!acceptPartial())return;try{await navigator.clipboard.writeText($('preview').textContent);$('status').textContent='已复制 JSON'}catch{const r=document.createRange();r.selectNodeContents($('preview'));getSelection().removeAllRanges();getSelection().addRange(r);$('status').textContent='请手动复制已选内容'}}
-function acceptPartial(){return !omitted.length||confirm('下列来源未读到频道，将不包含在合并结果中：'+omitted.join('、')+'。继续吗？关闭合并可导出所有原始地址。')}
-$('download').onclick=()=>{if(!acceptPartial())return;const a=node('a','');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='config.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('preview').textContent);$('status').textContent='已复制 JSON'}catch{const r=document.createRange();r.selectNodeContents($('preview'));getSelection().removeAllRanges();getSelection().addRange(r);$('status').textContent='请手动复制已选内容'}}
+
+$('download').onclick=()=>{const a=node('a','');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='config.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 ﻿const presets={安卓:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36',苹果:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',电脑:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',电视:'Mozilla/5.0 (Linux; Android 11; Android TV) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36'}
 function obj(v){return v&&typeof v==='object'&&!Array.isArray(v)}
 function hdr(x,k){return (k==='parses'?x.ext:x)?.header}
@@ -498,27 +498,25 @@ function parseList(text,base='',defaultUA=''){
  }
  return rows
 }
-﻿let liveKey=null,revision=0,combined=null,loadingLive=false,omitted=[]
+﻿let liveKey=null,revision=0
 let draftView=false
 function previewConfig(d){
- if(combined)d.lives=[combined]
  raw=JSON.stringify(d,null,2)
- $('download').disabled=loadingLive
- $('copy').disabled=loadingLive&&!draftView
+
  const text=draftView?JSON.stringify(exported(false),null,2):raw
  $('preview').textContent=text
  $('draftView').className=draftView?'active':''
  $('finalView').className=draftView?'':'active'
- $('viewNote').textContent=draftView?'当前草稿，尚未套用全局 UA。下载仍使用最终结果。':loadingLive?'正在合并，以下为合并前的临时预览。':combined?'下载包含一个直播源。频道为当前快照，临时播放链接可能过期。':'下载保留原始直播订阅地址。'
+ $('viewNote').textContent=draftView?'当前草稿，尚未套用全局 UA。下载仍使用最终结果。':'下载保留各直播源的原始地址与独立设置。'
  $('copy').textContent=draftView?'复制原始配置':'复制最终结果'
  $('stats').textContent=text.split('\n').length+' 行 · '+new Blob([text]).size+' 字节'
 }
 for(const id of ['draftView','finalView'])$(id).onclick=()=>{draftView=id==='draftView';previewConfig(exported());$('preview').scrollTop=0}
-const mergeToggle=$('mergeLive')
-try{mergeToggle.checked=localStorage.getItem('yh-merge-live')!=='off'}catch{mergeToggle.checked=true}
+const previewToggle=$('autoPreview')
+try{previewToggle.checked=localStorage.getItem('yh-preview-live')!=='off'}catch{previewToggle.checked=true}
 $('refreshLive').onclick=()=>{liveKey=null;prepareLive(exported())}
-mergeToggle.onchange=()=>{
- try{localStorage.setItem('yh-merge-live',mergeToggle.checked?'on':'off')}catch{$('status').textContent='聚合偏好仅本次生效'}
+previewToggle.onchange=()=>{
+ try{localStorage.setItem('yh-preview-live',previewToggle.checked?'on':'off')}catch{$('status').textContent='预览偏好仅本次生效'}
  prepareLive(exported())
 }
 ﻿async function requestList(input,signal){
@@ -538,18 +536,19 @@ mergeToggle.onchange=()=>{
 }
 
 function prepareLive(d){
- $('refreshLive').hidden=!mergeToggle.checked||!d.lives?.length
+ $('livePanel').hidden=tab!=='lives'
+ $('refreshLive').hidden=!previewToggle.checked||!d.lives?.length
  const sources=d.lives||[],id=JSON.stringify(sources)
- if(mergeToggle.checked&&id===liveKey){previewConfig(d);return}
- combined=null;omitted=[];loadingLive=mergeToggle.checked&&sources.length>1;previewConfig(d)
+ if(previewToggle.checked&&id===liveKey){previewConfig(d);return}
+ previewConfig(d)
  const token=++revision
  $('liveDetails').hidden=true;$('liveRows').replaceChildren()
- liveKey=mergeToggle.checked?id:null
- if(!mergeToggle.checked){
+ liveKey=previewToggle.checked?id:null
+ if(!previewToggle.checked){
  $('liveNote').textContent='已关闭合并 · 保留 '+sources.length+' 个原始直播源。'
  return
  }
- $('liveNote').textContent=sources.length?'正在读取直播列表…':'添加多个直播源后将合并为一个直播入口。'
+ $('liveNote').textContent=sources.length?'正在读取直播列表…':'添加后可按来源查看频道，预览不影响导出。'
  if(!sources.length)return
  setTimeout(async()=>{
  if(token!==revision)return
@@ -580,42 +579,30 @@ function prepareLive(d){
  await Promise.all(Array.from({length:Math.min(5,sources.length)},worker))
  if(token!==revision)return
  try{
- const buckets=new Map(),index=new Map(),fallback=[]
- let count=0
- sources.forEach((x,i)=>{
- if(!results[i]){fallback.push(x);return}
- const defaults={}
- for(const f of ['ua','referer','origin','header','epg','logo','click','catchup','parse','format'])if(x[f]!=null)defaults[f]=x[f]
- for(const g of results[i])for(const c of g.channel){
- const name=normal(String(c.name)),group=g.name||(/^CCTV-/.test(name)?'央视':name.includes('卫视')?'卫视':'其他')
- const props={...defaults,...c}
- for(const f of Object.keys(defaults))if(!props[f])props[f]=defaults[f]
- const {name:unused,urls,logo,tvgId,number,tvgName,...opts}=props
- const id=chanKey(name),sig=JSON.stringify(stable(opts))
- if(!index.has(id))index.set(id,new Map())
- const variants=index.get(id)
- if(!variants.has(sig)){
- const entry={...props,name:variants.size?name+' · '+(variants.size+1):name,urls:[]}
- if(!buckets.has(group))buckets.set(group,{name:group,channel:[]})
- buckets.get(group).channel.push(entry);variants.set(sig,{entry,seen:new Set()});count++
+ $('liveRows').replaceChildren()
+ let total=0,ok=0
+ sources.forEach((source,i)=>{
+ const groups=results[i],block=node('details','item')
+ if(!groups){
+ $('liveRows').append(node('p',source.name+' · '+(errors.get(source)||'未识别频道格式')))
+ return
  }
- const {entry,seen}=variants.get(sig)
- for(const u of urls){const key=String(u).split('$')[0];if(!seen.has(key)){seen.add(key);entry.urls.push(u)}}
+ const counts=new Map()
+ for(const group of groups)for(const ch of group.channel){
+ const name=String(ch.name),label=group.name?group.name+' / '+name:name
+ counts.set(label,(counts.get(label)||0)+ch.urls.length)
  }
+ total+=counts.size;ok++
+ block.append(node('summary',source.name+' · '+counts.size+' 个频道 · '+[...counts.values()].reduce((a,b)=>a+b,0)+' 条线路'))
+ block.ontoggle=()=>{
+ if(!block.open||block.children.length>1)return
+ for(const [label,n] of counts)block.append(node('p',label+' · '+n+' 条线路'))
+ }
+ $('liveRows').append(block)
  })
- if(count&&sources.length>1){combined={name:'全部直播',groups:[...buckets.values()]};omitted=fallback.map(x=>x.name)}
- $('liveNote').textContent='已读取 '+(sources.length-fallback.length)+' / '+sources.length+' 个直播源 · '+count+' 个频道。'+(combined?'最终结果为一个直播入口。'+(fallback.length?'未读取的源仅留在草稿中。':''):sources.length===1?'单一来源保留动态订阅。':'未能合并，仍为独立来源。')+(fallback.length?' 未读取：'+fallback.map(x=>x.name+'（'+(errors.get(x)||'未识别频道格式')+'）').join('、'):'')
- for(const g of buckets.values()){
- const group=node('details','')
- group.append(node('summary',g.name+' · '+g.channel.length+' 个频道'))
- group.ontoggle=()=>{
- if(!group.open||group.children.length>1)return
- for(const c of g.channel)group.append(node('p',c.name+' · '+c.urls.length+' 条线路'))
- }
- $('liveRows').append(group)
- }
- $('liveDetails').hidden=!count
- }catch{combined=null;$('liveNote').textContent='合并失败，仍为独立来源。'}finally{loadingLive=false;previewConfig(exported())}
+ $('liveNote').textContent='已读取 '+ok+' / '+sources.length+' 个来源 · 共 '+total+' 个频道（各来源分别统计）'
+ $('liveDetails').hidden=false
+ }catch{$('liveNote').textContent='预览失败，不影响原始订阅地址。'}
  },180)
 }
 draw()
